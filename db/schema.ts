@@ -272,3 +272,26 @@ export const animeClassification=sqliteTable("anime_classification",{title:text(
 export const catalogEntries=sqliteTable("catalog_entries",{key:text("key").primaryKey(),data:text("data").notNull(),aliases:text("aliases").notNull().default("[]"),status:text("status").notNull().default("draft"),version:integer("version").notNull().default(1),updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`)},t=>[index("catalog_status").on(t.status,t.updatedAt)]);
 export const catalogRevisions=sqliteTable("catalog_revisions",{id:integer("id").primaryKey({autoIncrement:true}),key:text("key").notNull(),version:integer("version").notNull(),snapshot:text("snapshot").notNull(),actorId:text("actor_id").notNull(),reason:text("reason").notNull(),createdAt:text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`)},t=>[uniqueIndex("catalog_revision_version").on(t.key,t.version)]);
 export const blockedStreamingLinks=sqliteTable("blocked_streaming_links",{animeKey:text("anime_key").notNull(),url:text("url").notNull()},t=>[uniqueIndex("blocked_streaming_pair").on(t.animeKey,t.url)]);
+
+
+export const nerdoraSyncSettings = sqliteTable("nerdora_sync_settings", {
+  userId: text("user_id").primaryKey(),
+  enabled: integer("enabled").notNull().default(0),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const nerdoraSyncProgress = sqliteTable("nerdora_sync_progress", {
+  userId: text("user_id").notNull(),
+  animeTitle: text("anime_title").notNull(),
+  provider: text("provider").notNull().default(""),
+  mediaId: text("media_id").notNull().default(""),
+  episode: integer("episode").notNull().default(0),
+  totalEpisodes: integer("total_episodes").notNull().default(0),
+  progressPercent: integer("progress_percent").notNull().default(0),
+  status: text("status").notNull().default("started"),
+  source: text("source").notNull().default("nerdora-sync"),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, t => [
+  uniqueIndex("nerdora_sync_progress_pair").on(t.userId, t.animeTitle),
+  index("idx_nerdora_sync_progress_user_updated").on(t.userId, t.updatedAt),
+]);
