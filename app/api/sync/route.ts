@@ -142,6 +142,11 @@ export async function POST(request:Request){
       else watching.push(item.title);
 
       const today=new Date().toISOString().slice(0,10);
+      const completedEpisodes=status==="completed"
+        ? episode
+        : progressPercent>=90
+          ? episode
+          : Math.max(0,episode-1);
       await db.batch([
         db.prepare(`INSERT INTO nerdora_sync_progress(user_id,anime_title,provider,media_id,episode,total_episodes,progress_percent,status,source,updated_at)
           VALUES(?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
@@ -164,7 +169,7 @@ export async function POST(request:Request){
             episodes=CASE WHEN excluded.episodes>episodes THEN excluded.episodes ELSE episodes END,
             started_at=COALESCE(started_at,excluded.started_at),
             completed_at=CASE WHEN excluded.completed_at IS NOT NULL THEN COALESCE(completed_at,excluded.completed_at) ELSE completed_at END`)
-          .bind(identity.userId,item.title,episode,today,status==="completed"?today:null),
+          .bind(identity.userId,item.title,completedEpisodes,today,status==="completed"?today:null),
       ]);
       imported.push(item.title);
     }
