@@ -279,10 +279,15 @@ export function NerdoraSyncProgressCard({title}:{title:string}){
     return()=>{active=false;};
   },[title]);
   if(!item)return null;
-  const percent=Math.max(0,Math.min(100,Number(item.progress_percent)||0));
+  const episodePercent=Math.max(0,Math.min(100,Number(item.progress_percent)||0));
+  const overallPercent=item.status==="completed"
+    ? 100
+    : item.total_episodes>0&&item.episode>0
+      ? Math.max(0,Math.min(100,Math.round(((Math.max(0,item.episode-1)+(episodePercent/100))/item.total_episodes)*100)))
+      : episodePercent;
   return <section className="anime-sync-card">
     <header><span><Link2/></span><div><b>Nerdora Sync</b><small>{item.provider||"Progresso sincronizado"}</small></div><strong>{item.status==="completed"?"Assistido":"Assistindo"}</strong></header>
-    <div><span>{item.episode?`Episódio ${item.episode}${item.total_episodes?` de ${item.total_episodes}`:""}`:"Progresso detectado"}</span><b>{percent}%</b></div>
-    <i><em style={{width:`${percent}%`}}/></i>
+    <div><span>{item.episode?`Episódio ${item.episode}${item.total_episodes?` de ${item.total_episodes}`:""}${item.status!=="completed"&&episodePercent>1?` · episódio ${episodePercent}%`:""}`:"Progresso detectado"}</span><b>{overallPercent}% da obra</b></div>
+    <i><em style={{width:`${overallPercent}%`}}/></i>
   </section>;
 }
