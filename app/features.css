@@ -433,6 +433,8 @@
 /* Nerdora Sync */
 .profile-avatar-settings{position:relative;flex:none;display:grid;place-items:center}
 .profile-avatar-settings>.profile-avatar{margin:0}
+.profile-showcase .profile-avatar-settings{grid-area:avatar;align-self:start;width:clamp(190px,22vw,250px);height:clamp(190px,22vw,250px);margin-top:clamp(-145px,-12vw,-105px);overflow:visible;z-index:4;filter:drop-shadow(0 14px 20px #0008)}
+.profile-showcase .profile-avatar-settings>.profile-avatar{width:100%;height:100%;margin-top:0;filter:none}
 .profile-settings-button{position:absolute!important;right:-3px;bottom:2px;width:36px;height:36px!important;display:grid!important;place-items:center;padding:0!important;margin:0!important;border:2px solid #121020!important;border-radius:50%!important;background:linear-gradient(135deg,#8b5cf6,#5b21b6)!important;color:#fff!important;box-shadow:0 8px 22px #0009,0 0 0 1px #c4b5fd55;z-index:4}
 .profile-settings-button svg{width:17px;height:17px}
 .profile-settings-button:hover{transform:translateY(-1px);box-shadow:0 10px 26px #000b,0 0 18px #8b5cf666}
@@ -507,6 +509,9 @@
 .anime-sync-card>div{display:flex;justify-content:space-between;gap:12px;margin:12px 0 7px;color:#b8aec3;font-size:13px}
 .anime-sync-card>div>b{color:#fff}
 
+@media(max-width:900px){
+  .profile-showcase .profile-avatar-settings{width:160px;height:160px;margin-top:-93px}
+}
 @media(max-width:650px){
   .profile-settings-button{width:34px;height:34px!important;right:-2px;bottom:0}
   .nerdora-settings>header,.sync-hero{align-items:flex-start}
@@ -516,4 +521,7 @@
   .sync-history article>strong{grid-column:2;justify-self:start}
   .settings-sync-entry{grid-template-columns:46px 1fr auto;padding:15px}
   .settings-sync-entry>span{width:46px;height:46px}
+}
+@media(max-width:520px){
+  .profile-showcase .profile-avatar-settings{width:min(52vw,190px);height:min(52vw,190px);margin-top:-78px}
 }
