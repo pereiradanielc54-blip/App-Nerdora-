@@ -154,7 +154,7 @@ function parseSyncJson(payload:any,catalog:CatalogWork[]):ParsedImport{
     const work=match(candidate.rawTitle);
     if(!work){
       unmatched++;
-      if(candidate.rawTitle.length>2&&unmatchedTitles.size<20)unmatchedTitles.add(candidate.rawTitle);
+      if(candidate.rawTitle.length>2&&unmatchedTitles.size<250)unmatchedTitles.add(candidate.rawTitle);
       continue;
     }
     const total=episodeNumber(work.episodes);
@@ -222,7 +222,13 @@ export function NerdoraSyncPanel({catalog,onListsChange,back}:{catalog:CatalogWo
     setBusy("import");setMessage("");setImportResult(null);
     try{
       const payload=JSON.parse(await file.text());
-      const parsed=parseSyncJson(payload,catalog);
+      let parsed=parseSyncJson(payload,catalog);
+      if(parsed.unmatchedTitles.length){
+        try{
+          const resolved=await socialFetch("/api/sync/resolve",{titles:parsed.unmatchedTitles},"POST");
+          if(Array.isArray(resolved.works)&&resolved.works.length)parsed=parseSyncJson(payload,[...catalog,...resolved.works]);
+        }catch{}
+      }
       setImportResult(parsed);
       if(!parsed.items.length){
         setMessage("Nenhum título do arquivo pôde ser ligado com segurança ao catálogo atual do Nerdora.");
@@ -257,7 +263,7 @@ export function NerdoraSyncPanel({catalog,onListsChange,back}:{catalog:CatalogWo
       <div><CloudDownload/><span><b>Importar histórico</b><p>Enquanto a versão nativa é incorporada ao APK, você já pode importar um JSON exportado pelo Nerdora Sync. O arquivo é comparado com o catálogo antes de qualquer alteração.</p></span></div>
       <input ref={input} type="file" accept=".json,application/json" hidden onChange={e=>importFile(e.target.files?.[0])}/>
       <button disabled={busy==="import"} onClick={()=>input.current?.click()}><Upload/>{busy==="import"?"Analisando...":"Escolher arquivo JSON"}</button>
-      {importResult&&<div className="sync-import-result"><span><CheckCircle2/> {importResult.matched} título(s) reconhecido(s)</span>{importResult.unmatched>0&&<span>{importResult.unmatched} registro(s) não vinculados automaticamente</span>}{importResult.unmatchedTitles.length>0&&<details><summary>Ver não reconhecidos</summary>{importResult.unmatchedTitles.map(title=><small key={title}>{title}</small>)}</details>}</div>}
+      {importResult&&<div className="sync-import-result"><span><CheckCircle2/> {importResult.matched} título(s) reconhecido(s)</span>{importResult.unmatched>0&&<span>{importResult.unmatched} registro(s) não vinculados automaticamente</span>}{importResult.unmatchedTitles.length>0&&<details><summary>Ver não reconhecidos</summary>{importResult.unmatchedTitles.slice(0,30).map(title=><small key={title}>{title}</small>)}{importResult.unmatchedTitles.length>30&&<small>+ {importResult.unmatchedTitles.length-30} outros não reconhecidos</small>}</details>}</div>}
     </section>
 
     {message&&<p className="sync-message" role="status">{message}</p>}
