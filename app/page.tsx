@@ -39,7 +39,6 @@ import {
   Plus,
   Search,
   Send,
-  Settings,
   Share2,
   Sparkles,
   Star,
@@ -55,8 +54,7 @@ import {calculateAge} from "./profile-personal";
 import {IBGE_BASE,IBGE_STATES,type IbgeCity} from "./ibge-locations";
 import {SocialFeed, SocialAvatar, PeopleSearch, ConnectionDialog, ProfileActions, Messages, LibraryExtras, socialFetch} from "./social-ui";
 import {enablePush,disablePush,pushSupported} from "./push-client";
-import {NerdoraSettings,NerdoraSyncPanel,NerdoraSyncProgressCard} from "./nerdora-sync";
-type View = "home" | "explore" | "discover" | "create" | "list" | "world" | "search" | "profile" | "settings" | "sync" | "edit-profile" | "public-profile" | "messages" | "post" | "detail";
+type View = "home" | "explore" | "discover" | "create" | "list" | "world" | "search" | "profile" | "edit-profile" | "public-profile" | "messages" | "post" | "detail";
 type AuthPhase = "checking" | "authenticated" | "anonymous";
 type AuthMode = "login" | "register" | "reset" | "terms" | "privacy";
 const AUTH_PATHS:Record<AuthMode,string>={login:"/login",register:"/criar-conta",reset:"/recuperar-senha",terms:"/termos",privacy:"/privacidade"};
@@ -617,6 +615,7 @@ export default function App() {
   const [view, setView] = useState<View>("home"),
     [previous, setPrevious] = useState<View>("home"),
     [selected, setSelected] = useState(works[0]);
+  const currentViewRef=useRef<View>("home"),historyNavigationRef=useRef(false);
   const [query, setQuery] = useState(""),
     [lists, setLists] = useState<UserLists>({
       planned: [],
@@ -645,6 +644,49 @@ export default function App() {
   const [connectionPanel,setConnectionPanel]=useState<null|{username?:string;name:string;mode:"followers"|"following"|"friends"}>(null);
   const [postId,setPostId]=useState(0),[messageUser,setMessageUser]=useState("");
   const [unreadMessages,setUnreadMessages]=useState(0);
+  useEffect(()=>{currentViewRef.current=view;},[view]);
+  useEffect(()=>{
+    if(authPhase!=="authenticated")return;
+    const routeFor=(next:View)=>{
+      if(next==="home")return "/feed";
+      if(next==="explore")return "/explorar";
+      if(next==="list")return "/listas";
+      if(next==="world")return "/mundo-nerd";
+      if(next==="search")return "/buscar";
+      if(next==="profile")return "/perfil";
+      if(next==="edit-profile")return "/perfil/editar";
+      if(next==="messages")return messageUser?`/mensagens/${encodeURIComponent(messageUser)}`:"/mensagens";
+      if(next==="post")return postId?`/publicacao/${postId}`:"/feed";
+      return location.pathname+location.search;
+    };
+    if(historyNavigationRef.current){historyNavigationRef.current=false;return;}
+    if(history.state?.nerdoraView===view)return;
+    if(view==="home"&&!history.state?.nerdoraView&&location.pathname!=="/"&&location.pathname!=="/feed")return;
+    if(view==="home")history.replaceState({...history.state,nerdoraView:"home"},"",routeFor("home"));
+    else {
+      if(view==="profile"&&history.state?.nerdoraView!=="home")history.replaceState({...history.state,nerdoraView:"home"},"","/feed");
+      history.pushState({nerdoraView:view},"",routeFor(view));
+    }
+  },[view,authPhase,messageUser,postId]);
+  useEffect(()=>{
+    if(authPhase!=="authenticated")return;
+    if(!history.state?.nerdoraView)history.replaceState({...history.state,nerdoraView:"home"},"",location.pathname==="/"?"/feed":location.href);
+    const back=(event:PopStateEvent)=>{
+      if(document.body.classList.contains("video-viewer-open")||document.querySelector(".trailer-overlay"))return;
+      const current=currentViewRef.current;
+      if(current==="home"){
+        if(event.state?.nerdoraView)history.back();
+        return;
+      }
+      const next=event.state?.nerdoraView as View|undefined;
+      if(next===current)return;
+      historyNavigationRef.current=true;
+      setView(next||"home");
+      if(!next||next==="home")history.replaceState({nerdoraView:"home"},"","/feed");
+    };
+    window.addEventListener("popstate",back);
+    return()=>window.removeEventListener("popstate",back);
+  },[authPhase]);
   const startMessage=(username:string)=>{if(!logged){setLogin(true);return;}setMessageUser(username);setView("messages");};
   const [notifications,setNotifications]=useState<any[]>([]),[unreadNotifications,setUnreadNotifications]=useState(0),[showNotifications,setShowNotifications]=useState(false);
   const [notificationFilter,setNotificationFilter]=useState<"all"|"unread">("all");
@@ -741,12 +783,17 @@ export default function App() {
       const overlay = document.createElement("div");
       overlay.className = "trailer-overlay";
       overlay.innerHTML = `<div class="trailer-player"><button aria-label="Fechar trailer">×</button><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="Trailer oficial" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noreferrer">Abrir no YouTube</a></div>`;
-      const close = () => overlay.remove();
+      const trailerHistoryId=`trailer:${id}:${Date.now()}`;
+      const remove=()=>{overlay.remove();window.removeEventListener("popstate",onBack);};
+      const onBack=()=>{if(history.state?.nerdoraTrailer!==trailerHistoryId)remove();};
+      const close = () => history.state?.nerdoraTrailer===trailerHistoryId?history.back():remove();
       overlay.addEventListener("click", (e) => {
         if (e.target === overlay) close();
       });
       overlay.querySelector("button")?.addEventListener("click", close);
       document.body.appendChild(overlay);
+      history.pushState({...history.state,nerdoraTrailer:trailerHistoryId},"");
+      window.addEventListener("popstate",onBack);
     };
     document.addEventListener("click", handleTrailer);
     return () => document.removeEventListener("click", handleTrailer);
@@ -1126,7 +1173,6 @@ export default function App() {
               openAnime={openSocialAnime}
               refreshKey={socialRefresh}
               edit={()=>setView("edit-profile")}
-              settings={()=>setView("settings")}
               logout={async () => {
                 setAuthPhase("checking");
                 try{if(localStorage.getItem("nerdora:push-enabled"))await disablePush().catch(()=>{});await signOut(auth);}finally{
@@ -1138,8 +1184,6 @@ export default function App() {
               }}
             />
           )}
-          {view === "settings" && logged && <NerdoraSettings back={()=>setView("profile")} openSync={()=>setView("sync")}/>}
-          {view === "sync" && logged && <NerdoraSyncPanel catalog={catalog} onListsChange={setLists} back={()=>setView("settings")}/>}
           {view === "edit-profile" && logged && <EditProfile profile={profile} name={profile.publicName||account?.displayName||"Otaku"} email={account?.email||""} count={lists.planned.length+lists.watching.length+lists.completed.length} completed={lists.completed.length} progress={achievementProgress} lists={lists} uploadImage={uploadProfileImage} saveProfile={saveProfileNow} refreshProfile={(changes)=>setProfile(current=>({...current,...changes}))} cancel={()=>setView("profile")} saved={()=>{setToast("Perfil atualizado com sucesso.");setTimeout(()=>setToast(""),2200);setView("profile");}}/>}
           {view === "public-profile" && <PublicProfile data={publicProfile} openProfile={openPublicProfile} openAnime={openSocialAnime} enter={()=>setLogin(true)} messageUser={startMessage} refresh={()=>openPublicProfile(publicProfile.username)} onSocialChanged={()=>setSocialRefresh(v=>v+1)} openConnections={(mode)=>setConnectionPanel({username:publicProfile.username,name:publicProfile.name,mode})} back={() => { history.replaceState({}, "", location.pathname); setView("home"); }} />}
           {view === "detail" && (
@@ -1213,8 +1257,7 @@ function Nav({ view, set }: { view: View; set: (v: View) => void }) {
 function NerdWorld(){
  const [tab,setTab]=useState<"games"|"explore">(()=>typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("tab")==="explore"?"explore":"games");
  const openUniverse=()=>{const returnTo="/mundo-nerd?tab=explore";sessionStorage.setItem("nerdora:universe-return",returnTo);history.replaceState({...history.state,nerdoraView:"world"},"",returnTo);window.location.assign("/mundo-nerd/universe");};
- const openBingo=()=>{const returnTo="/mundo-nerd?tab=games";sessionStorage.setItem("nerdora:bingo-return",returnTo);history.replaceState({...history.state,nerdoraView:"world"},"",returnTo);window.location.assign("/mundo-nerd/bingo");};
- return <section className="nerd-world"><header><small>ECOSSISTEMA NERDORA</small><h1>Mundo Nerd</h1><p>Jogos, experiências interativas e conhecimento em um só lugar.</p></header><div className="nerd-world-tabs" role="tablist" aria-label="Áreas do Mundo Nerd"><button role="tab" aria-selected={tab==="games"} className={tab==="games"?"active":""} onClick={()=>setTab("games")}><Gamepad2/><span><b>Nerdora Games</b><small>Jogos e desafios da comunidade</small></span></button><button role="tab" aria-selected={tab==="explore"} className={tab==="explore"?"active":""} onClick={()=>setTab("explore")}><Compass/><span><b>Nerdora Explore</b><small>Ciência, história e descobertas</small></span></button></div>{tab==="games"?<div className="nerd-world-panel"><div><Gamepad2/><span><small>NERDORA GAMES</small><h2>Seu portal de jogos</h2><p>Os jogos do ecossistema Nerdora ficarão reunidos aqui, mantendo sua conta, conquistas e comunidade conectadas.</p></span></div><div className="nerd-world-grid"><article><b>Quiz Nerdora</b><p>Desafios otakus, níveis, combos e rankings.</p><em>Em integração</em></article><article><b>Crônicas de Nerdora</b><p>Aventuras de RPG guiadas pelo Mestre Máquina.</p><em>Em desenvolvimento</em></article><button className="nerd-world-game-card bingo-card" type="button" onClick={openBingo}><img src="/bingo-nerdora-icon.webp" alt="Ícone do Bingo Nerdora"/><span><b>Bingo Nerdora</b><p>Partidas temáticas com 1, 3 ou 5 cartelas, voz, salas e convites para amigos.</p><em>Jogar agora</em></span></button></div></div>:<div className="nerd-world-panel"><div><Compass/><span><small>NERDORA EXPLORE</small><h2>Descubra além dos animes</h2><p>Experiências educativas e interativas sobre o universo, a Terra e outros temas da cultura nerd.</p></span></div><div className="nerd-world-grid"><button className="nerd-world-universe-card" type="button" onClick={openUniverse}><img src="/nerdora-universe-logo.png" alt="Logo do Nerdora Universe"/><span><b>Nerdora Universe</b><p>Explore planetas, luas, estrelas, exoplanetas e o universo em 3D.</p><em>Entrar no Nerdora Universe</em></span></button><article><b>Nerdora Terra</b><p>Viaje pela história do planeta e descubra suas transformações.</p><em>Experiência em expansão</em></article><article><b>Próximas descobertas</b><p>Novas áreas de ciência, tecnologia e história serão adicionadas aqui.</p><em>Em breve</em></article></div></div>}</section>;
+ return <section className="nerd-world"><header><small>ECOSSISTEMA NERDORA</small><h1>Mundo Nerd</h1><p>Jogos, experiências interativas e conhecimento em um só lugar.</p></header><div className="nerd-world-tabs" role="tablist" aria-label="Áreas do Mundo Nerd"><button role="tab" aria-selected={tab==="games"} className={tab==="games"?"active":""} onClick={()=>setTab("games")}><Gamepad2/><span><b>Nerdora Games</b><small>Jogos e desafios da comunidade</small></span></button><button role="tab" aria-selected={tab==="explore"} className={tab==="explore"?"active":""} onClick={()=>setTab("explore")}><Compass/><span><b>Nerdora Explore</b><small>Ciência, história e descobertas</small></span></button></div>{tab==="games"?<div className="nerd-world-panel"><div><Gamepad2/><span><small>NERDORA GAMES</small><h2>Seu portal de jogos</h2><p>Os jogos do ecossistema Nerdora ficarão reunidos aqui, mantendo sua conta, conquistas e comunidade conectadas.</p></span></div><div className="nerd-world-grid"><article><b>Quiz Nerdora</b><p>Desafios otakus, níveis, combos e rankings.</p><em>Em integração</em></article><article><b>Crônicas de Nerdora</b><p>Aventuras de RPG guiadas pelo Mestre Máquina.</p><em>Em desenvolvimento</em></article><article><b>Bingo Nerdora</b><p>Partidas temáticas para jogar com a comunidade.</p><em>Em breve</em></article></div></div>:<div className="nerd-world-panel"><div><Compass/><span><small>NERDORA EXPLORE</small><h2>Descubra além dos animes</h2><p>Experiências educativas e interativas sobre o universo, a Terra e outros temas da cultura nerd.</p></span></div><div className="nerd-world-grid"><button className="nerd-world-universe-card" type="button" onClick={openUniverse}><img src="/nerdora-universe-logo.png" alt="Logo do Nerdora Universe"/><span><b>Nerdora Universe</b><p>Explore planetas, luas, estrelas, exoplanetas e o universo em 3D.</p><em>Entrar no Nerdora Universe</em></span></button><article><b>Nerdora Terra</b><p>Viaje pela história do planeta e descubra suas transformações.</p><em>Experiência em expansão</em></article><article><b>Próximas descobertas</b><p>Novas áreas de ciência, tecnologia e história serão adicionadas aqui.</p><em>Em breve</em></article></div></div>}</section>;
 }
 function HomeView({open,items,catalog,lists,profile,name,photo,enter,findPeople,createPost,refreshKey,openProfile,openAnime}: {open:(w:Work)=>void;saved:string[];toggle:(s:string)=>void;items:Work[];catalog:Work[];lists:UserLists;profile:ProfileData;name:string;photo:string;logged:boolean;enter:()=>void;findPeople:()=>void;createPost:()=>void;refreshKey:number;openProfile:(s:string)=>void;openAnime:(p:any)=>void}){
  const listTotal=lists.planned.length+lists.watching.length+lists.completed.length;
@@ -1525,12 +1568,12 @@ function IdentitySetup({ account, onSaved }: { account: FirebaseUser; onSaved: (
 }
 function FriendAvatar({ person }: { person:any }) { const frame=PROFILE_FRAMES.find((item)=>item.id===person.equippedFrame)||PROFILE_FRAMES[0]; return <div className="friend-avatar" style={frameSpriteStyle(frame)}><span className={`avatar-frame rarity-${frame.rarity.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}`}>{person.photoUrl?<img src={person.photoUrl} alt=""/>:<i>{(person.publicName||"O").charAt(0)}</i>}</span></div>; }
 function ProfilePhotoViewer({src,name,onClose}:{src:string;name:string;onClose:()=>void}){useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==="Escape")onClose();};document.addEventListener("keydown",close);const overflow=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",close);document.body.style.overflow=overflow;};},[onClose]);return <div className="profile-photo-viewer" role="dialog" aria-modal="true" aria-label={`Foto de perfil de ${name}`} onMouseDown={event=>{if(event.currentTarget===event.target)onClose();}}><section><button onClick={onClose} aria-label="Fechar foto"><X/></button><img src={src} alt={`Foto de perfil de ${name}`}/><small>{name}</small></section></div>;}
-function Profile({logged,count,enter,logout,name,email,completed,profile,socialCounts,openConnections,openProfile,openAnime,refreshKey,edit,settings}:{logged:boolean;count:number;enter:()=>void;logout:()=>void;name:string;email:string;completed:number;profile:ProfileData;socialCounts:{followers:number;following:number;friends:number};openConnections:(mode:"followers"|"following"|"friends")=>void;openProfile:(username:string)=>void;openAnime:(post:any)=>void;refreshKey:number;edit:()=>void;settings:()=>void}){
+function Profile({logged,count,enter,logout,name,email,completed,profile,socialCounts,openConnections,openProfile,openAnime,refreshKey,edit}:{logged:boolean;count:number;enter:()=>void;logout:()=>void;name:string;email:string;completed:number;profile:ProfileData;socialCounts:{followers:number;following:number;friends:number};openConnections:(mode:"followers"|"following"|"friends")=>void;openProfile:(username:string)=>void;openAnime:(post:any)=>void;refreshKey:number;edit:()=>void}){
  const [photoOpen,setPhotoOpen]=useState(false);
  if(!logged)return <Empty icon={<UserRound/>} title="Entre na Nerdora" text="Seu perfil guardará listas, notas e preferências." action={enter}/>;
  const frame=PROFILE_FRAMES.find(item=>item.id===profile.equippedFrame)||PROFILE_FRAMES[0];
  const ownAge=profile.showAge?calculateAge(profile.birthDate):null;
- return <><Title title="Seu perfil" text="Sua identidade e seu espaço público na Nerdora"/><section className="profile-showcase" aria-label="Resumo do seu perfil"><div className="profile-cover themed-profile" data-theme={profile.equippedTheme} style={{...themeStyle(profile.equippedTheme),...(profile.coverUrl?{backgroundImage:`linear-gradient(0deg,color-mix(in srgb,var(--theme-a) 42%,#090d18) 0%,transparent 76%),url(${profile.coverUrl})`}:{})}}/><div className="profile profile-social themed-profile" data-theme={profile.equippedTheme} style={themeStyle(profile.equippedTheme)}><div className="profile-avatar-settings"><button type="button" className="profile-avatar profile-avatar-button" style={frameSpriteStyle(frame)} onClick={()=>profile.photoUrl&&setPhotoOpen(true)} disabled={!profile.photoUrl} aria-label={profile.photoUrl?"Abrir foto de perfil em tamanho maior":"Foto de perfil não cadastrada"}><span className={`avatar-frame rarity-${frame.rarity.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}`}>{profile.photoUrl?<img src={profile.photoUrl} alt={`Foto de ${profile.publicName||name}`}/>:<i>{(profile.publicName||name).charAt(0).toUpperCase()}</i>}</span></button><button type="button" className="profile-settings-button" onClick={settings} aria-label="Abrir configurações"><Settings/></button></div><div className="profile-identity"><h2>{profile.publicName||name}</h2><span className="profile-username">@{profile.username||"usuario"}</span><p className="profile-bio-preview">{profile.bio||"Conte um pouco sobre você na sua bio."}</p>{(profile.showCity&&profile.cityName||ownAge!==null)&&<div className="profile-personal-meta">{profile.showCity&&profile.cityName&&<span>📍 {profile.cityName}, {profile.stateUf}</span>}{ownAge!==null&&<span>{ownAge} anos</span>}</div>}{profile.featuredAchievement&&<strong className="featured-badge">{achievementDefinitions.find(item=>item.id===profile.featuredAchievement)?.icon} {achievementDefinitions.find(item=>item.id===profile.featuredAchievement)?.name}</strong>}</div><div className="profile-actions own-profile-actions"><button className="primary" onClick={edit}><PenLine/> Editar perfil</button><button onClick={()=>navigator.clipboard.writeText(`${location.origin}${location.pathname}?perfil=${profile.username}`)}><Share2/> Compartilhar perfil</button>{email.toLowerCase()==="pereiradanielc54@gmail.com"&&<a href="/admin">Nerdora Admin</a>}<button onClick={logout}>Sair</button></div></div></section><div className="social-counts" aria-label="Suas conexões"><button onClick={()=>openConnections("followers")}><b>{socialCounts.followers}</b><span>Seguidores</span></button><button onClick={()=>openConnections("following")}><b>{socialCounts.following}</b><span>Seguindo</span></button><button onClick={()=>openConnections("friends")}><b>{socialCounts.friends}</b><span>Amigos</span><small>seguimento mútuo</small></button></div><div className="stats profile-stats"><span><ListChecks aria-hidden="true"/><b>{count}</b><small>Na lista</small></span><span><Check aria-hidden="true"/><b>{completed}</b><small>Concluídos</small></span><span><CircleDollarSign aria-hidden="true"/><b>{profile.coins}</b><small>Otaku Coins</small></span></div><section className="profile-wall"><div className="section-heading"><MessageCircle/><div><h2>Mural</h2><p>Suas publicações permanentes aparecem aqui.</p></div></div><SocialFeed author={profile.username} refreshKey={refreshKey} openProfile={openProfile} openAnime={openAnime} enter={enter}/></section>{photoOpen&&profile.photoUrl&&<ProfilePhotoViewer src={profile.photoUrl} name={profile.publicName||name} onClose={()=>setPhotoOpen(false)}/>}</>;
+ return <><Title title="Seu perfil" text="Sua identidade e seu espaço público na Nerdora"/><section className="profile-showcase" aria-label="Resumo do seu perfil"><div className="profile-cover themed-profile" data-theme={profile.equippedTheme} style={{...themeStyle(profile.equippedTheme),...(profile.coverUrl?{backgroundImage:`linear-gradient(0deg,color-mix(in srgb,var(--theme-a) 42%,#090d18) 0%,transparent 76%),url(${profile.coverUrl})`}:{})}}/><div className="profile profile-social themed-profile" data-theme={profile.equippedTheme} style={themeStyle(profile.equippedTheme)}><button type="button" className="profile-avatar profile-avatar-button" style={frameSpriteStyle(frame)} onClick={()=>profile.photoUrl&&setPhotoOpen(true)} disabled={!profile.photoUrl} aria-label={profile.photoUrl?"Abrir foto de perfil em tamanho maior":"Foto de perfil não cadastrada"}><span className={`avatar-frame rarity-${frame.rarity.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}`}>{profile.photoUrl?<img src={profile.photoUrl} alt={`Foto de ${profile.publicName||name}`}/>:<i>{(profile.publicName||name).charAt(0).toUpperCase()}</i>}</span></button><div className="profile-identity"><h2>{profile.publicName||name}</h2><span className="profile-username">@{profile.username||"usuario"}</span><p className="profile-bio-preview">{profile.bio||"Conte um pouco sobre você na sua bio."}</p>{(profile.showCity&&profile.cityName||ownAge!==null)&&<div className="profile-personal-meta">{profile.showCity&&profile.cityName&&<span>📍 {profile.cityName}, {profile.stateUf}</span>}{ownAge!==null&&<span>{ownAge} anos</span>}</div>}{profile.featuredAchievement&&<strong className="featured-badge">{achievementDefinitions.find(item=>item.id===profile.featuredAchievement)?.icon} {achievementDefinitions.find(item=>item.id===profile.featuredAchievement)?.name}</strong>}</div><div className="profile-actions own-profile-actions"><button className="primary" onClick={edit}><PenLine/> Editar perfil</button><button onClick={()=>navigator.clipboard.writeText(`${location.origin}${location.pathname}?perfil=${profile.username}`)}><Share2/> Compartilhar perfil</button>{email.toLowerCase()==="pereiradanielc54@gmail.com"&&<a href="/admin">Nerdora Admin</a>}<button onClick={logout}>Sair</button></div></div></section><div className="social-counts" aria-label="Suas conexões"><button onClick={()=>openConnections("followers")}><b>{socialCounts.followers}</b><span>Seguidores</span></button><button onClick={()=>openConnections("following")}><b>{socialCounts.following}</b><span>Seguindo</span></button><button onClick={()=>openConnections("friends")}><b>{socialCounts.friends}</b><span>Amigos</span><small>seguimento mútuo</small></button></div><div className="stats profile-stats"><span><ListChecks aria-hidden="true"/><b>{count}</b><small>Na lista</small></span><span><Check aria-hidden="true"/><b>{completed}</b><small>Concluídos</small></span><span><CircleDollarSign aria-hidden="true"/><b>{profile.coins}</b><small>Otaku Coins</small></span></div><section className="profile-wall"><div className="section-heading"><MessageCircle/><div><h2>Mural</h2><p>Suas publicações permanentes aparecem aqui.</p></div></div><SocialFeed author={profile.username} refreshKey={refreshKey} openProfile={openProfile} openAnime={openAnime} enter={enter}/></section>{photoOpen&&profile.photoUrl&&<ProfilePhotoViewer src={profile.photoUrl} name={profile.publicName||name} onClose={()=>setPhotoOpen(false)}/>}</>;
 }
 function EditProfile({
   profile: initialProfile,
@@ -1836,7 +1879,6 @@ function Detail({
         animeKey={workKey(work)}
         animeTitle={work.title}
       />
-      <NerdoraSyncProgressCard title={work.title}/>
       <div className="tabs">
         {[
           ["overview", "Visão geral"],
