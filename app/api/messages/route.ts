@@ -1,6 +1,7 @@
 import {getD1,getMediaBucket} from "../../../db";
 import {socialIdentity,json,failure,SocialError,limit,blocked,audience,notify} from "../../social-server";
 const clean=(value:unknown,max:number)=>String(value||"").trim().slice(0,max);
+const VIDEO_SHARE_PREFIX="__NERDORA_VIDEO__:";
 const targetByUsername=async(db:any,username:string)=>db.prepare("SELECT p.user_id,p.username,p.public_name,p.bio,p.photo_key,p.google_photo_url,p.equipped_frame,p.equipped_theme,u.last_seen_at,COALESCE(s.messages_visibility,'friends') visibility,COALESCE(s.suspended,0) suspended FROM user_profiles p JOIN users u ON u.id=p.user_id LEFT JOIN social_settings s ON s.user_id=p.user_id WHERE p.username=?").bind(username).first();
 export async function GET(request:Request){try{const identity=await socialIdentity(request),db=getD1(),url=new URL(request.url),username=url.searchParams.get("username");
  if(!username){const rows=await db.prepare(`SELECT p.user_id,p.username,p.public_name,p.photo_key,p.google_photo_url,p.equipped_frame,p.equipped_theme,u.last_seen_at,max(m.id) last_id,
@@ -29,5 +30,6 @@ export async function POST(request:Request){let uploaded:string|null=null;try{co
  const animeId=clean(input.animeId,80),animeSource=clean(input.animeSource,30),animeTitle=clean(input.animeTitle,180),animeCover=clean(input.animeCover,800),spoiler=String(input.spoiler)==="true"?1:0;
  if(!content&&!uploaded&&!animeId)throw new SocialError("Escreva uma mensagem ou escolha algo para compartilhar.");
  const result=await db.prepare("INSERT INTO direct_messages(sender_id,recipient_id,content,spoiler,anime_source,anime_id,anime_title,anime_cover,media_key,media_type) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(identity.userId,target.user_id,content,spoiler,animeSource||null,animeId||null,animeTitle||null,animeCover||null,uploaded,mediaType).run();uploaded=null;const id=Number(result.meta.last_row_id);
- await notify(target.user_id,identity.userId,"message",identity.displayName,content||(animeTitle?`Compartilhou ${animeTitle}.`:"Enviou uma imagem."),String(id));return json({ok:true,id});
+ const notificationBody=content.startsWith(VIDEO_SHARE_PREFIX)?"Compartilhou um vídeo com você.":content||(animeTitle?`Compartilhou ${animeTitle}.`:"Enviou uma imagem.");
+ await notify(target.user_id,identity.userId,"message",identity.displayName,notificationBody,String(id));return json({ok:true,id});
 }catch(error){if(uploaded)await getMediaBucket().delete(uploaded).catch(()=>{});return failure(error);}}
