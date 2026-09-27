@@ -34,6 +34,13 @@ type ImportItem={
 };
 type ParsedImport={items:ImportItem[];matched:number;unmatched:number;unmatchedTitles:string[]};
 
+const overallProgress=(item:Pick<SyncProgress,"status"|"episode"|"total_episodes"|"progress_percent">)=>{
+  const episodePercent=Math.max(0,Math.min(100,Number(item.progress_percent)||0));
+  if(item.status==="completed")return 100;
+  if(item.total_episodes>0&&item.episode>0)return Math.max(0,Math.min(100,Math.round(((Math.max(0,item.episode-1)+(episodePercent/100))/item.total_episodes)*100)));
+  return episodePercent;
+};
+
 const normalize=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 const aliases=(work:CatalogWork)=>[work.title,...(Array.isArray(work.alternativeTitles)?work.alternativeTitles:[]),...(Array.isArray((work as any).titles)?(work as any).titles:[])].filter((x):x is string=>typeof x==="string"&&x.trim().length>1);
 
@@ -272,7 +279,7 @@ export function NerdoraSyncPanel({catalog,onListsChange,back}:{catalog:CatalogWo
 
     <section className="sync-history">
       <header><div><FileJson/><span><b>Progresso sincronizado</b><small>{progress.length} obra(s)</small></span></div><button onClick={load} aria-label="Atualizar progresso"><RefreshCw/></button></header>
-      {progress.length?<div>{progress.map(item=><article key={item.anime_title}><span className={item.status==="completed"?"done":""}>{item.status==="completed"?<CheckCircle2/>:<Play/>}</span><div><b>{item.anime_title}</b><small>{item.provider||"Nerdora Sync"}{item.episode? ` · Episódio ${item.episode}${item.total_episodes?` de ${item.total_episodes}`:""}`:""}</small><i><em style={{width:`${Math.max(0,Math.min(100,item.progress_percent||0))}%`}}/></i></div><strong>{item.status==="completed"?"Assistido":item.status==="watching"?"Assistindo":"Iniciado"}</strong></article>)}</div>:<p className="sync-empty">Nenhum progresso sincronizado ainda.</p>}
+      {progress.length?<div>{progress.map(item=><article key={item.anime_title}><span className={item.status==="completed"?"done":""}>{item.status==="completed"?<CheckCircle2/>:<Play/>}</span><div><b>{item.anime_title}</b><small>{item.provider||"Nerdora Sync"}{item.episode? ` · Episódio ${item.episode}${item.total_episodes?` de ${item.total_episodes}`:""}`:""}</small><i><em style={{width:`${overallProgress(item)}%`}}/></i></div><strong>{item.status==="completed"?"Assistido":item.status==="watching"?"Assistindo":"Iniciado"}</strong></article>)}</div>:<p className="sync-empty">Nenhum progresso sincronizado ainda.</p>}
     </section>
   </section>;
 }
@@ -286,11 +293,7 @@ export function NerdoraSyncProgressCard({title}:{title:string}){
   },[title]);
   if(!item)return null;
   const episodePercent=Math.max(0,Math.min(100,Number(item.progress_percent)||0));
-  const overallPercent=item.status==="completed"
-    ? 100
-    : item.total_episodes>0&&item.episode>0
-      ? Math.max(0,Math.min(100,Math.round(((Math.max(0,item.episode-1)+(episodePercent/100))/item.total_episodes)*100)))
-      : episodePercent;
+  const overallPercent=overallProgress(item);
   return <section className="anime-sync-card">
     <header><span><Link2/></span><div><b>Nerdora Sync</b><small>{item.provider||"Progresso sincronizado"}</small></div><strong>{item.status==="completed"?"Assistido":"Assistindo"}</strong></header>
     <div><span>{item.episode?`Episódio ${item.episode}${item.total_episodes?` de ${item.total_episodes}`:""}${item.status!=="completed"&&episodePercent>1?` · episódio ${episodePercent}%`:""}`:"Progresso detectado"}</span><b>{overallPercent}% da obra</b></div>
