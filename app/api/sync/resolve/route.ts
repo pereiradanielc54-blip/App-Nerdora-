@@ -22,7 +22,19 @@ function choose(input:string,media:any[]):any|null{
   const exact=rows.find(row=>row.titles.includes(target));
   if(exact)return exact.item;
   const contains=rows.find(row=>row.titles.some(t=>t.length>=8&&target.length>=8&&(t.includes(target)||target.includes(t))));
-  return contains?.item||media[0]||null;
+  if(contains)return contains.item;
+  const targetWords=new Set(target.split(" ").filter(word=>word.length>2));
+  let best:any=null,bestScore=0;
+  for(const row of rows){
+    for(const title of row.titles){
+      const words=new Set(title.split(" ").filter(word=>word.length>2));
+      const union=new Set([...targetWords,...words]);
+      const intersection=[...targetWords].filter(word=>words.has(word)).length;
+      const score=union.size?intersection/union.size:0;
+      if(score>bestScore){bestScore=score;best=row.item;}
+    }
+  }
+  return bestScore>=0.72?best:null;
 }
 
 export async function POST(request:Request){
