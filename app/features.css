@@ -428,3 +428,92 @@
 .nerd-world-game-card:focus-visible{outline:2px solid #c084fc;outline-offset:3px}
 .nerd-world-game-card img{display:block;width:82px;height:82px;margin-bottom:13px;border-radius:20px;object-fit:cover;box-shadow:0 8px 24px #0008,0 0 24px #a855f755}
 .nerd-world-game-card span{display:block}.nerd-world-game-card b{display:block}.nerd-world-game-card em{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+
+
+/* Nerdora Sync */
+.profile-avatar-settings{position:relative;flex:none;display:grid;place-items:center}
+.profile-avatar-settings>.profile-avatar{margin:0}
+.profile-settings-button{position:absolute!important;right:-3px;bottom:2px;width:36px;height:36px!important;display:grid!important;place-items:center;padding:0!important;margin:0!important;border:2px solid #121020!important;border-radius:50%!important;background:linear-gradient(135deg,#8b5cf6,#5b21b6)!important;color:#fff!important;box-shadow:0 8px 22px #0009,0 0 0 1px #c4b5fd55;z-index:4}
+.profile-settings-button svg{width:17px;height:17px}
+.profile-settings-button:hover{transform:translateY(-1px);box-shadow:0 10px 26px #000b,0 0 18px #8b5cf666}
+.nerdora-settings,.nerdora-sync-page{max-width:900px;margin:0 auto}
+.sync-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 18px;padding:9px 12px;border:1px solid #3d3157;border-radius:11px;background:#121020;color:#c9b7ed}
+.sync-back svg{width:18px}
+.nerdora-settings>header,.sync-hero{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.nerdora-settings>header>svg,.sync-hero>span{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:17px;background:linear-gradient(135deg,#8b5cf6,#5b21b6);box-shadow:0 12px 30px #5b21b644}
+.sync-hero>span svg{width:27px;height:27px}
+.nerdora-settings>header>svg{padding:13px;color:#fff}
+.nerdora-settings header small,.sync-hero small{color:#a78bfa;font-size:11px;font-weight:900;letter-spacing:.13em}
+.nerdora-settings h1,.sync-hero h1{margin:3px 0 5px;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+.nerdora-settings header p,.sync-hero p{margin:0;color:#aaa0b8;line-height:1.55}
+.settings-sync-entry{width:100%;display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:18px;border:1px solid #3c2e58;border-radius:18px;background:linear-gradient(145deg,#171126,#0d0b17);color:#fff;text-align:left}
+.settings-sync-entry>span{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:#8b5cf61f;color:#b89cfb}
+.settings-sync-entry>span svg{width:25px;height:25px}
+.settings-sync-entry>div{display:flex;flex-direction:column;gap:4px}
+.settings-sync-entry b{font-size:18px}.settings-sync-entry small{color:#a99fb8;line-height:1.45}
+.settings-sync-entry>strong{font-size:34px;color:#a78bfa;font-weight:400}
+.settings-sync-entry:hover{border-color:#8b5cf699;transform:translateY(-1px);box-shadow:0 12px 36px #0005}
+
+.nerdora-sync-page{padding-bottom:40px}
+.sync-feature-card,.sync-import-card,.sync-privacy,.sync-history{margin-top:14px;padding:18px;border:1px solid #322747;border-radius:18px;background:linear-gradient(145deg,#151020,#0c0a14)}
+.sync-feature-card{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center}
+.sync-feature-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#8b5cf61e;color:#c4b5fd}
+.sync-feature-copy b,.sync-import-card b,.sync-privacy b,.sync-history b{font-size:16px}
+.sync-feature-copy p,.sync-import-card p,.sync-privacy p{margin:5px 0;color:#aaa0b8;line-height:1.5}
+.sync-feature-copy small{color:#8f83a1}
+.sync-toggle{min-width:112px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border:1px solid #423457;border-radius:999px;background:#1b1724;color:#aaa0b8}
+.sync-toggle i{width:16px;height:16px;border-radius:50%;background:#6b6574;box-shadow:inset 0 0 0 4px #2b2633}
+.sync-toggle.active{border-color:#8b5cf688;background:#8b5cf61f;color:#e9ddff}
+.sync-toggle.active i{background:#a78bfa;box-shadow:0 0 16px #8b5cf6}
+.sync-toggle:disabled{opacity:.55;cursor:wait}
+.sync-import-card>div:first-child{display:flex;align-items:flex-start;gap:12px}
+.sync-import-card>div:first-child>svg{flex:none;color:#a78bfa;margin-top:2px}
+.sync-import-card>div:first-child span{min-width:0}
+.sync-import-card>button{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 14px;border:0;border-radius:11px;background:#7c3aed;color:#fff;font-weight:800}
+.sync-import-card>button svg{width:18px}
+.sync-import-result{display:flex!important;flex-wrap:wrap;gap:8px!important;margin-top:12px;padding:12px;border-radius:12px;background:#ffffff07}
+.sync-import-result>span{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:#ffffff0a;color:#c9bfd8;font-size:12px}
+.sync-import-result>span:first-child{color:#9ae6b4}
+.sync-import-result details{width:100%;color:#bdb2ca;font-size:12px}
+.sync-import-result summary{cursor:pointer;color:#c4b5fd}
+.sync-import-result details small{display:block;padding:4px 0 0 8px}
+.sync-message{margin:12px 0 0;padding:11px 13px;border:1px solid #8b5cf65c;border-radius:11px;background:#8b5cf615;color:#ded2f4}
+.sync-privacy{display:flex;gap:13px;align-items:flex-start}
+.sync-privacy>svg{flex:none;color:#72d9a4;margin-top:2px}
+.sync-history>header{height:auto;position:static;display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;border:0;background:none}
+.sync-history>header>div{display:flex;align-items:center;gap:10px}
+.sync-history>header>div>svg{color:#a78bfa}
+.sync-history>header span{display:flex;flex-direction:column;gap:2px}
+.sync-history>header small{color:#91869f}
+.sync-history>header>button{width:38px;height:38px;display:grid;place-items:center;border:1px solid #3b2f4f;border-radius:10px;background:#171221;color:#c4b5fd}
+.sync-history>div{display:grid;gap:8px}
+.sync-history article{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;padding:12px;border:1px solid #ffffff0d;border-radius:13px;background:#ffffff04}
+.sync-history article>span{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#8b5cf619;color:#b69afa}
+.sync-history article>span.done{background:#22c55e17;color:#72d99b}
+.sync-history article>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sync-history article>div>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-history article small{color:#958a9f}
+.sync-history article i,.anime-sync-card>i{display:block;height:6px;overflow:hidden;border-radius:999px;background:#2a2433}
+.sync-history article i em,.anime-sync-card>i em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.sync-history article>strong{padding:6px 9px;border-radius:999px;background:#ffffff08;color:#cbbce0;font-size:11px}
+.sync-empty{margin:0;color:#8f8599}
+
+.anime-sync-card{margin:14px 0 0;padding:14px 16px;border:1px solid #8b5cf650;border-radius:15px;background:linear-gradient(135deg,#8b5cf612,#0f0d18)}
+.anime-sync-card>header{position:static;height:auto;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none}
+.anime-sync-card>header>span{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#8b5cf620;color:#c4b5fd}
+.anime-sync-card>header>div{display:flex;flex-direction:column;gap:2px}
+.anime-sync-card>header small{color:#998fa6}
+.anime-sync-card>header>strong{margin-left:auto;padding:6px 9px;border-radius:999px;background:#8b5cf620;color:#d8c9f4;font-size:11px}
+.anime-sync-card>div{display:flex;justify-content:space-between;gap:12px;margin:12px 0 7px;color:#b8aec3;font-size:13px}
+.anime-sync-card>div>b{color:#fff}
+
+@media(max-width:650px){
+  .profile-settings-button{width:34px;height:34px!important;right:-2px;bottom:0}
+  .nerdora-settings>header,.sync-hero{align-items:flex-start}
+  .sync-feature-card{grid-template-columns:46px 1fr}
+  .sync-toggle{grid-column:1/-1;width:100%}
+  .sync-history article{grid-template-columns:36px minmax(0,1fr)}
+  .sync-history article>strong{grid-column:2;justify-self:start}
+  .settings-sync-entry{grid-template-columns:46px 1fr auto;padding:15px}
+  .settings-sync-entry>span{width:46px;height:46px}
+}
