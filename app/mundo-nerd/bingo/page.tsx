@@ -6,7 +6,7 @@ import { auth } from "../../firebase";
 
 const BINGO_ORIGIN = "https://raw.githack.com";
 const BINGO_URL =
-  "https://raw.githack.com/pereiradanielc54-blip/Nerdora-player/bingo-nerdora-prototype/bingo-nerdora/index.html?v=41&embed=nerdora";
+  "https://raw.githack.com/pereiradanielc54-blip/Nerdora-player/bingo-nerdora-v40-nerdora/bingo-nerdora/index.html?v=40&embed=nerdora";
 
 type NerdoraProfile = {
   userId: string;
