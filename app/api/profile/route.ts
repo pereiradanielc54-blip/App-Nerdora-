@@ -3,6 +3,7 @@ import {socialIdentity} from "../../social-server";
 import { getD1 } from "../../../db";
 import { requireFirebaseIdentity } from "../../firebase-server";
 import { FREE_FRAME_IDS, PROFILE_FRAMES, PROFILE_THEMES } from "../../profile-catalog";
+import { QUIZ_ACHIEVEMENTS } from "../../quiz-achievements";
 import {calculateAge} from "../../profile-personal";
 import {IBGE_STATES} from "../../ibge-locations";
 
@@ -39,7 +40,7 @@ const parseList = (value: string | null) => {
 };
 const cleanAchievements = (value: unknown) =>
   Array.isArray(value)
-    ? [...new Set(value.filter((item): item is string => typeof item === "string").map((item) => item.slice(0, 80)))].slice(0, 30)
+    ? [...new Set(value.filter((item): item is string => typeof item === "string").map((item) => item.slice(0, 80)))].slice(0, 120)
     : [];
 const parseAchievements = (value: string | null) => {
   try {
@@ -129,7 +130,8 @@ export async function PUT(request: Request) {
     const bio = typeof profile.bio === "string" ? profile.bio.trim().slice(0, 240) : "";
     const current=await db.prepare("SELECT owned_frames,achievements FROM user_profiles WHERE user_id=?").bind(identity.userId).first<any>();
     const owned=current?parseAchievements(current.owned_frames):FREE_FRAME_IDS;
-    const achievements=parseAchievements(current?.achievements||null).filter(id=>["primeira-jornada","ser-de-outro-mundo","caminhao-kun","maratonista","explorador","lenda-otaku"].includes(id));
+    const quizAchievementIds=new Set(QUIZ_ACHIEVEMENTS.map(item=>item.id));
+    const achievements=parseAchievements(current?.achievements||null).filter(id=>["primeira-jornada","ser-de-outro-mundo","caminhao-kun","maratonista","explorador","lenda-otaku"].includes(id)||quizAchievementIds.has(id));
     for(const [id,eligible] of [["primeira-jornada",lists.completed.length>=1],["maratonista",lists.completed.length>=10],["explorador",new Set([...lists.completed,...lists.watching,...lists.planned]).size>=10],["lenda-otaku",lists.completed.length>=50]] as const)if(eligible&&!achievements.includes(id))achievements.push(id);
     if(lists.completed.length&&!achievements.includes("caminhao-kun")){
       const count=await isekaiCount(lists.completed,false);if(count>=1&&!achievements.includes("ser-de-outro-mundo"))achievements.push("ser-de-outro-mundo");if(count>=5)achievements.push("caminhao-kun");
