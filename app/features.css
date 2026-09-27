@@ -414,3 +414,10 @@
 @keyframes profile-photo-fade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:520px){.profile-photo-viewer{padding:10px}.profile-photo-viewer img{max-width:96vw;max-height:78dvh;border-radius:13px}.profile-photo-viewer button{right:6px;top:6px;width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){.profile-photo-viewer{animation:none}}
+
+/* Nerdora Explore > Nerdora Universe — integração remota e independente */
+.nerd-world-grid .nerd-world-universe-card{min-width:0;padding:15px;border:1px solid #a78bfa55;border-radius:15px;background:radial-gradient(circle at 88% 8%,#635bff38,transparent 34%),linear-gradient(145deg,#0c1020,#070912);color:inherit;text-align:left;font:inherit;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.nerd-world-grid .nerd-world-universe-card:hover{transform:translateY(-2px);border-color:#8ecbff99;box-shadow:0 14px 34px #02061766,0 0 28px #7c3aed22}
+.nerd-world-grid .nerd-world-universe-card:focus-visible{outline:2px solid #8edcff;outline-offset:3px}
+.nerd-world-universe-card img{display:block;width:82px;height:82px;margin-bottom:13px;border-radius:20px;object-fit:cover;box-shadow:0 8px 24px #0008,0 0 24px #7c3aed55}
+.nerd-world-universe-card span{display:block}.nerd-world-universe-card b{display:block}.nerd-world-universe-card em{background:linear-gradient(135deg,#5b5df2,#7c3aed);color:#fff}
