@@ -1,0 +1,6 @@
+import {getD1} from "../../../db";
+import {socialIdentity,json,failure,SocialError} from "../../social-server";
+export async function GET(request:Request){try{const i=await socialIdentity(request);return json({items:(await getD1().prepare("SELECT * FROM library_details WHERE user_id=?").bind(i.userId).all()).results});}catch(e){return failure(e);}}
+export async function PUT(request:Request){try{const i=await socialIdentity(request),b=await request.json() as any,title=String(b.title||"").trim().slice(0,180);if(!title)throw new SocialError("Obra inválida.");
+ const date=(v:any)=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
+ await getD1().prepare(`INSERT INTO library_details(user_id,title,favorite,abandoned,episodes,rating,started_at,completed_at,note) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id,title) DO UPDATE SET favorite=excluded.favorite,abandoned=excluded.abandoned,episodes=excluded.episodes,rating=excluded.rating,started_at=excluded.started_at,completed_at=excluded.completed_at,note=excluded.note`).bind(i.userId,title,b.favorite?1:0,b.abandoned?1:0,Math.max(0,Math.min(10000,Math.trunc(Number(b.episodes)||0))),b.rating?Math.max(1,Math.min(10,Math.trunc(Number(b.rating)))):null,date(b.started_at),date(b.completed_at),String(b.note||"").slice(0,2000)).run();return json({ok:true});}catch(e){return failure(e);}}

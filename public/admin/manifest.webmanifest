@@ -1,0 +1,1 @@
+{"id":"/nerdora-admin","name":"Nerdora Admin","short_name":"Nerdora Admin","description":"Painel de administração Nerdora","start_url":"/admin","scope":"/admin","display":"standalone","background_color":"#0c0b14","theme_color":"#7c3aed","icons":[{"src":"/app-icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

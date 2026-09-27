@@ -1,0 +1,2 @@
+import {getMediaBucket} from "../../../../db";
+export async function GET(request:Request){const key=new URL(request.url).searchParams.get('key')||'';if(!/^catalog\/[\w-]+\.(jpg|png|webp)$/.test(key))return new Response('Imagem inválida',{status:400});const object=await getMediaBucket().get(key);if(!object)return new Response('Imagem indisponível',{status:404});const headers=new Headers({'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'});object.writeHttpMetadata(headers);return new Response(object.body,{headers});}
