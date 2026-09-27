@@ -1,0 +1,23 @@
+{
+  "integration": "nerdora-sync",
+  "canonicalRepository": "pereiradanielc54-blip/sync",
+  "canonicalBranch": "main",
+  "canonicalVersion": "0.3",
+  "sourceDirectory": "android",
+  "sourceManifest": "nerdora-sync.manifest.json",
+  "legacyArchive": "Nerdora-Sync-Android-v0.3.zip",
+  "androidApplicationId": "com.nerdora.sync",
+  "backend": {
+    "syncEndpoint": "/api/sync",
+    "resolveEndpoint": "/api/sync/resolve"
+  },
+  "ui": {
+    "entry": "Perfil > Configuracoes > Nerdora Sync",
+    "animeProgressCard": true
+  },
+  "listRules": {
+    "incomplete": "watching",
+    "completed": "completed",
+    "neverDowngradeCompleted": true
+  }
+}
