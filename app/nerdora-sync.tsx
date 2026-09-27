@@ -96,7 +96,7 @@ function parseSyncJson(payload:any,catalog:CatalogWork[]):ParsedImport{
       });
     }
     for(const [key,child] of Object.entries(value)){
-      if(key==="authorizedHistoryScans"||key==="items")continue;
+      if(key==="authorizedHistoryScans")continue;
       if(typeof child==="object"&&child!==null)walk(child);
     }
   };
