@@ -421,3 +421,10 @@
 .nerd-world-grid .nerd-world-universe-card:focus-visible{outline:2px solid #8edcff;outline-offset:3px}
 .nerd-world-universe-card img{display:block;width:82px;height:82px;margin-bottom:13px;border-radius:20px;object-fit:cover;box-shadow:0 8px 24px #0008,0 0 24px #7c3aed55}
 .nerd-world-universe-card span{display:block}.nerd-world-universe-card b{display:block}.nerd-world-universe-card em{background:linear-gradient(135deg,#5b5df2,#7c3aed);color:#fff}
+
+/* Bingo Nerdora integration */
+.nerd-world-game-card{min-width:0;padding:15px;border:1px solid #a78bfa55;border-radius:15px;background:radial-gradient(circle at 88% 8%,#a855f73b,transparent 34%),linear-gradient(145deg,#150d20,#070912);color:inherit;text-align:left;font:inherit;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.nerd-world-game-card:hover{transform:translateY(-2px);border-color:#d8b4fe99;box-shadow:0 14px 34px #02061766,0 0 28px #a855f72b}
+.nerd-world-game-card:focus-visible{outline:2px solid #c084fc;outline-offset:3px}
+.nerd-world-game-card img{display:block;width:82px;height:82px;margin-bottom:13px;border-radius:20px;object-fit:cover;box-shadow:0 8px 24px #0008,0 0 24px #a855f755}
+.nerd-world-game-card span{display:block}.nerd-world-game-card b{display:block}.nerd-world-game-card em{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
