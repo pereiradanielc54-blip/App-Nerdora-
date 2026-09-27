@@ -1,12 +1,27 @@
 "use client";
 
+import { useCallback, useEffect } from "react";
+
 const NERDORA_UNIVERSE_URL = "https://nerdora-universe.vercel.app/?embed=1";
 
 export default function NerdoraUniverseHost() {
-  const goBack = () => {
-    if (window.history.length > 1) window.history.back();
-    else window.location.assign("/feed");
-  };
+  const goBack = useCallback(() => {
+    const stored = sessionStorage.getItem("nerdora:universe-return");
+    const returnTo = stored?.startsWith("/") && !stored.startsWith("//")
+      ? stored
+      : "/feed";
+    sessionStorage.removeItem("nerdora:universe-return");
+    window.location.replace(returnTo);
+  }, []);
+
+  useEffect(() => {
+    const baseState = { ...(window.history.state ?? {}), nerdoraUniverseBase: true };
+    window.history.replaceState(baseState, "", window.location.href);
+    window.history.pushState({ ...baseState, nerdoraUniverseGuard: true }, "", window.location.href);
+    const handleMobileBack = () => goBack();
+    window.addEventListener("popstate", handleMobileBack);
+    return () => window.removeEventListener("popstate", handleMobileBack);
+  }, [goBack]);
 
   return (
     <main style={{ position: "fixed", inset: 0, width: "100%", height: "100%", overflow: "hidden", background: "#02040d", zIndex: 9999 }}>
