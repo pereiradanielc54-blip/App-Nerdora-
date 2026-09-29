@@ -295,3 +295,16 @@ export const nerdoraSyncProgress = sqliteTable("nerdora_sync_progress", {
   uniqueIndex("nerdora_sync_progress_pair").on(t.userId, t.animeTitle),
   index("idx_nerdora_sync_progress_user_updated").on(t.userId, t.updatedAt),
 ]);
+
+
+export const gameSaves=sqliteTable("game_saves",{
+  userId:text("user_id").notNull(),
+  gameKey:text("game_key").notNull(),
+  revision:integer("revision").notNull().default(1),
+  saveJson:text("save_json").notNull(),
+  summaryJson:text("summary_json").notNull().default("{}"),
+  updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+},t=>[
+  uniqueIndex("game_saves_user_game").on(t.userId,t.gameKey),
+  index("game_saves_game_updated").on(t.gameKey,t.updatedAt),
+]);
