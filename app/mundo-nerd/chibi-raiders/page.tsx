@@ -5,7 +5,7 @@ import {onAuthStateChanged} from "firebase/auth";
 import {auth} from "../../firebase";
 
 const GAME_ORIGIN = "https://raw.githack.com";
-const GAME_URL = GAME_ORIGIN + "/pereiradanielc54-blip/Nerdora-player/chibi-raiders-live/builds/v10.0.2.html?embed=nerdora";
+const GAME_URL = GAME_ORIGIN + "/pereiradanielc54-blip/Nerdora-player/chibi-raiders-live/builds/v10.1.1.html?embed=nerdora";
 const PROTOCOL = 1;
 
 type NerdoraGameProfile = {
