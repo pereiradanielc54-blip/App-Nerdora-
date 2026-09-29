@@ -5,7 +5,7 @@ import {onAuthStateChanged} from "firebase/auth";
 import {auth} from "../../firebase";
 
 const GAME_ORIGIN = "https://raw.githack.com";
-const GAME_URL = GAME_ORIGIN + "/pereiradanielc54-blip/Nerdora-player/chibi-raiders-live/builds/v10.0.1.html?embed=nerdora";
+const GAME_URL = GAME_ORIGIN + "/pereiradanielc54-blip/Nerdora-player/chibi-raiders-live/builds/v10.0.2.html?embed=nerdora";
 const PROTOCOL = 1;
 
 type NerdoraGameProfile = {
@@ -75,6 +75,42 @@ export default function ChibiRaidersHost(){
   },[sendContext]);
 
   const queueSave=useCallback((save:any)=>{if(!save||typeof save!=="object")return;pendingSave.current=save;window.setTimeout(flushSave,250)},[flushSave]);
+  const postGame=useCallback((type:string,detail:any)=>{
+    iframeRef.current?.contentWindow?.postMessage({type,protocol:PROTOCOL,detail},GAME_ORIGIN);
+  },[]);
+
+  const arenaRequest=useCallback(async(type:string,detail:any={})=>{
+    try{
+      const token=await auth.currentUser?.getIdToken();if(!token)throw new Error("Sessão Nerdora indisponível.");
+      let response:Response;
+      if(type==="NERDORA_CHIBI_ARENA_REQUEST"){
+        const kind=encodeURIComponent(String(detail?.kind||"status"));
+        response=await fetch("/api/games/chibi-raiders/arena?kind="+kind,{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+      }else{
+        const action=type==="NERDORA_CHIBI_ARENA_DEFENSE"?"defense":type==="NERDORA_CHIBI_ARENA_CHALLENGE"?"challenge":"result";
+        const body=action==="defense"?{action,defense:detail?.defense}:action==="challenge"?{action,opponentId:detail?.opponentId}:{action,battleId:detail?.battleId,token:detail?.token,won:!!detail?.won};
+        response=await fetch("/api/games/chibi-raiders/arena",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body)});
+      }
+      const data:any=await response.json();
+      const normalize=(value:any):any=>{
+        if(Array.isArray(value))return value.map(normalize);
+        if(value&&typeof value==="object"){
+          const out:any={};for(const [k,v] of Object.entries(value))out[k]=normalize(v);
+          if(typeof out.photoUrl==="string"&&out.photoUrl)out.photoUrl=absoluteUrl(out.photoUrl);
+          return out;
+        }
+        return value;
+      };
+      const normalized=normalize(data);
+      if(!response.ok)normalized.error=normalized.error||"A Arena Online não respondeu.";
+      const reply=type==="NERDORA_CHIBI_ARENA_REQUEST"?"NERDORA_CHIBI_ARENA_DATA":type==="NERDORA_CHIBI_ARENA_DEFENSE"?"NERDORA_CHIBI_ARENA_DEFENSE_ACK":type==="NERDORA_CHIBI_ARENA_CHALLENGE"?"NERDORA_CHIBI_ARENA_CHALLENGE_DATA":"NERDORA_CHIBI_ARENA_RESULT_DATA";
+      postGame(reply,normalized);
+      if(type==="NERDORA_CHIBI_ARENA_RESULT"&&response.ok)setStatus("Resultado da Arena sincronizado com o Ranking Nerdora.");
+    }catch(error){
+      const reply=type==="NERDORA_CHIBI_ARENA_REQUEST"?"NERDORA_CHIBI_ARENA_DATA":type==="NERDORA_CHIBI_ARENA_DEFENSE"?"NERDORA_CHIBI_ARENA_DEFENSE_ACK":type==="NERDORA_CHIBI_ARENA_CHALLENGE"?"NERDORA_CHIBI_ARENA_CHALLENGE_DATA":"NERDORA_CHIBI_ARENA_RESULT_DATA";
+      postGame(reply,{error:error instanceof Error?error.message:"Arena Online indisponível."});
+    }
+  },[postGame]);
 
   useEffect(()=>{
     let active=true;
@@ -110,7 +146,7 @@ export default function ChibiRaidersHost(){
       if(type==="NERDORA_CHIBI_SAVE"){queueSave(detail?.save);return}
     };
     window.addEventListener("message",onMessage);return()=>window.removeEventListener("message",onMessage);
-  },[queueSave,sendContext,syncAchievements]);
+  },[arenaRequest,queueSave,sendContext,syncAchievements]);
 
   useEffect(()=>{const base={...(window.history.state??{}),nerdoraChibiBase:true};window.history.replaceState(base,"",window.location.href);window.history.pushState({...base,nerdoraChibiGuard:true},"",window.location.href);const h=()=>goBack();window.addEventListener("popstate",h);return()=>window.removeEventListener("popstate",h)},[goBack]);
 
