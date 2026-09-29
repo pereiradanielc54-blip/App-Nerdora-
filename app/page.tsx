@@ -1739,7 +1739,7 @@ function EditProfile({
           <div><h2>Conquistas</h2><p>Escolha uma conquista desbloqueada para destacar no perfil.</p></div>
         </div>
         <div className="achievement-grid">
-          {achievementDefinitions.filter((item)=>!("source" in item && item.source==="quiz")||profile.achievements.includes(item.id)).map((item) => {
+          {achievementDefinitions.filter((item)=>!("source" in item)||profile.achievements.includes(item.id)).map((item) => {
             const unlocked = profile.achievements.includes(item.id);
             const target = item.id === "caminhao-kun" ? 5 : item.id === "maratonista" || item.id === "explorador" ? 10 : item.id === "lenda-otaku" ? 50 : 1;
             const value = progress[item.id] || 0;
