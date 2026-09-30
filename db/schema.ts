@@ -295,3 +295,53 @@ export const nerdoraSyncProgress = sqliteTable("nerdora_sync_progress", {
   uniqueIndex("nerdora_sync_progress_pair").on(t.userId, t.animeTitle),
   index("idx_nerdora_sync_progress_user_updated").on(t.userId, t.updatedAt),
 ]);
+
+
+export const gameSaves=sqliteTable("game_saves",{
+  userId:text("user_id").notNull(),
+  gameKey:text("game_key").notNull(),
+  revision:integer("revision").notNull().default(1),
+  saveJson:text("save_json").notNull(),
+  summaryJson:text("summary_json").notNull().default("{}"),
+  updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+},t=>[
+  uniqueIndex("game_saves_user_game").on(t.userId,t.gameKey),
+  index("game_saves_game_updated").on(t.gameKey,t.updatedAt),
+]);
+
+export const gameArenaProfiles=sqliteTable("game_arena_profiles",{
+  userId:text("user_id").primaryKey(),
+  seasonId:text("season_id").notNull(),
+  rating:integer("rating").notNull().default(1200),
+  wins:integer("wins").notNull().default(0),
+  losses:integer("losses").notNull().default(0),
+  defenseWins:integer("defense_wins").notNull().default(0),
+  defenseLosses:integer("defense_losses").notNull().default(0),
+  defenseJson:text("defense_json"),
+  defensePower:integer("defense_power").notNull().default(0),
+  dailyKey:text("daily_key").notNull().default(""),
+  dailyAttacks:integer("daily_attacks").notNull().default(0),
+  updatedAt:text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+},t=>[
+  index("game_arena_profiles_season_rating").on(t.seasonId,t.rating),
+]);
+
+export const gameArenaBattles=sqliteTable("game_arena_battles",{
+  id:text("id").primaryKey(),
+  seasonId:text("season_id").notNull(),
+  token:text("token").notNull().unique(),
+  attackerId:text("attacker_id").notNull(),
+  defenderId:text("defender_id").notNull(),
+  attackerRatingBefore:integer("attacker_rating_before").notNull(),
+  defenderRatingBefore:integer("defender_rating_before").notNull(),
+  attackerWon:integer("attacker_won"),
+  attackerDelta:integer("attacker_delta").notNull().default(0),
+  defenderDelta:integer("defender_delta").notNull().default(0),
+  status:text("status").notNull().default("pending"),
+  expiresAt:text("expires_at").notNull(),
+  createdAt:text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  finishedAt:text("finished_at"),
+},t=>[
+  index("game_arena_battles_attacker").on(t.attackerId,t.createdAt),
+  index("game_arena_battles_defender").on(t.defenderId,t.createdAt),
+]);

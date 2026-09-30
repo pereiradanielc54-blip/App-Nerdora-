@@ -1,8 +1,12 @@
 import {getD1} from "../../../../db";
 import {socialIdentity} from "../../../social-server";
 import {QUIZ_ACHIEVEMENTS} from "../../../quiz-achievements";
+import {CHIBI_RAIDERS_ACHIEVEMENTS} from "../../../chibi-raiders-achievements";
 
-const allowed = new Map(QUIZ_ACHIEVEMENTS.map((item) => [item.rawId, item.id]));
+const sources = {
+  "quiz-nerdora": new Map(QUIZ_ACHIEVEMENTS.map((item) => [item.rawId, item.id])),
+  "chibi-raiders": new Map(CHIBI_RAIDERS_ACHIEVEMENTS.map((item) => [item.rawId, item.id])),
+} as const;
 const parseAchievements = (value: string | null) => {
   try {
     const parsed = JSON.parse(value || "[]");
@@ -18,8 +22,9 @@ export async function POST(request: Request) {
   try {
     const identity = await socialIdentity(request);
     const body: any = await request.json();
-    if (body?.source !== "quiz-nerdora")
-      return Response.json({error: "Fonte de conquistas inválida."}, {status: 400});
+    const source = body?.source as keyof typeof sources;
+    const allowed = sources[source];
+    if (!allowed) return Response.json({error: "Fonte de conquistas inválida."}, {status: 400});
 
     const incomingRaw = Array.isArray(body.achievements)
       ? [...new Set(body.achievements.filter((item: unknown): item is string => typeof item === "string").map((item: string) => item.slice(0, 80)))]
@@ -41,8 +46,8 @@ export async function POST(request: Request) {
       await db.batch([
         db.prepare("UPDATE user_profiles SET achievements=?, updated_at=CURRENT_TIMESTAMP WHERE user_id=?")
           .bind(JSON.stringify(next), identity.userId),
-        db.prepare("INSERT INTO notifications(user_id,type,title,message,reference_id) SELECT ?,'achievement','Conquista do Quiz Nerdora',?,? WHERE NOT EXISTS(SELECT 1 FROM social_settings WHERE user_id=? AND notifications_enabled=0)")
-          .bind(identity.userId, added.length === 1 ? "Uma conquista do Quiz Nerdora foi adicionada ao seu perfil." : `${added.length} conquistas do Quiz Nerdora foram adicionadas ao seu perfil.`, added[0], identity.userId),
+        db.prepare("INSERT INTO notifications(user_id,type,title,message,reference_id) SELECT ?,'achievement',?,?,? WHERE NOT EXISTS(SELECT 1 FROM social_settings WHERE user_id=? AND notifications_enabled=0)")
+          .bind(identity.userId, source === "chibi-raiders" ? "Conquista do Chibi Raiders" : "Conquista do Quiz Nerdora", added.length === 1 ? "Uma conquista de jogo foi adicionada ao seu perfil Nerdora." : `${added.length} conquistas de jogo foram adicionadas ao seu perfil Nerdora.`, added[0], identity.userId),
       ]);
     }
 
@@ -50,7 +55,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const unauthorized = error instanceof Error && error.message === "unauthorized";
     return Response.json(
-      {error: unauthorized ? "Sessão inválida" : "Não foi possível sincronizar as conquistas do Quiz Nerdora."},
+      {error: unauthorized ? "Sessão inválida" : "Não foi possível sincronizar as conquistas do jogo."},
       {status: unauthorized ? 401 : 503},
     );
   }

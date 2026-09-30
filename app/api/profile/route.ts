@@ -3,7 +3,7 @@ import {socialIdentity} from "../../social-server";
 import { getD1 } from "../../../db";
 import { requireFirebaseIdentity } from "../../firebase-server";
 import { FREE_FRAME_IDS, PROFILE_FRAMES, PROFILE_THEMES } from "../../profile-catalog";
-import { QUIZ_ACHIEVEMENTS } from "../../quiz-achievements";
+import { QUIZ_ACHIEVEMENTS } from "../../quiz-achievements";\nimport { CHIBI_RAIDERS_ACHIEVEMENTS } from "../../chibi-raiders-achievements";
 import {calculateAge} from "../../profile-personal";
 import {IBGE_STATES} from "../../ibge-locations";
 
